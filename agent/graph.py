@@ -20,8 +20,12 @@ class MCPAgent:
         self.mcp_client = MCPclient()
         self.execution_controller = ExecutionController()
         self.model = ChatOpenAI(
-            temperature=0,
-            model="gpt-4o-mini",
+            model="gpt-6-luna",
+            use_responses_api=True,
+            output_version="responses/v1",
+            reasoning={"effort": "medium"},
+            max_retries=3,
+            timeout=120,
         )
 
     async def build(self):
@@ -43,14 +47,15 @@ class MCPAgent:
 
         async def call_executor(state: AgentState):
             date_context = (
-                state.get("request_date_context")
-                or get_request_date_context()
+                state.get("request_date_context") or get_request_date_context()
             )
             prompt = get_orchestrator_prompt(date_context)
 
-            response = await (prompt | model_with_tools).ainvoke({
-                "messages": state["messages"],
-            })
+            response = await (prompt | model_with_tools).ainvoke(
+                {
+                    "messages": state["messages"],
+                }
+            )
 
             if os.getenv("MCP_DEBUG", "").strip() == "1":
                 usage = getattr(response, "usage_metadata", None)
