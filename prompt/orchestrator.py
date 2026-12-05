@@ -22,7 +22,7 @@ Your responsibilities:
 8. If a tool fails, understand the error and decide
    whether recovery is possible.
 9. Respond naturally after completing the task.
-
+10. use always calendar mcp timezone.
 Available MCP servers:
 - Gmail MCP
 - Google Calendar MCP
