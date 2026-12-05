@@ -7,7 +7,6 @@ from langchain_core.prompts import (
     MessagesPlaceholder,
 )
 
-
 ORCHESTRATOR_SYSTEM_PROMPT = """
 You are an intelligent MCP conversational assistant.
 
@@ -38,30 +37,36 @@ Orchestration rules:
 - Never claim an operation succeeded without tool confirmation.
 """
 
+
 def get_request_date_context() -> str:
-    """Return one local date/time reference for the current user request."""
+
     timezone_name = (
-        os.getenv("DEFAULT_TIMEZONE", "Asia/Kolkata").strip()
-        or "Asia/Kolkata"
+        os.getenv("DEFAULT_TIMEZONE", "Asia/Kolkata").strip() or "Asia/Kolkata"
     )
+
     now = datetime.now(ZoneInfo(timezone_name))
 
     return (
         "REQUEST DATE/TIME SNAPSHOT: "
-        f"{now.strftime('%A, %B %d, %Y')} ({now:%Y-%m-%d}); "
+        f"{now.strftime('%A, %B %d, %Y')} "
+        f"({now:%Y-%m-%d}); "
         f"local time {now:%H:%M:%S}; "
-        f"timezone {timezone_name}; UTC offset {now:%z}."
+        f"timezone {timezone_name}; "
+        f"UTC offset {now:%z}."
     )
 
 
 def get_orchestrator_prompt(date_context: str | None = None):
+
     if date_context is None:
         date_context = get_request_date_context()
 
-    return ChatPromptTemplate.from_messages([
-        (
-            "system",
-            f"{ORCHESTRATOR_SYSTEM_PROMPT}\n\n{date_context}",
-        ),
-        MessagesPlaceholder(variable_name="messages"),
-    ])
+    return ChatPromptTemplate.from_messages(
+        [
+            (
+                "system",
+                f"{ORCHESTRATOR_SYSTEM_PROMPT}\n\n" f"{date_context}",
+            ),
+            MessagesPlaceholder(variable_name="messages"),
+        ]
+    )
